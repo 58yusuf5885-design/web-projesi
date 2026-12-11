@@ -5,27 +5,26 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KampüsTakas - Öğrenci Takas ve İkinci El Platformu</title>
-    
+
     <!-- İkonlar için FontAwesome ve yazı tipi için Google Fonts kütüphaneleri -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
+
     <style>
         /* =========================================================
            1. TEMEL RENK VE TASARIM DEĞİŞKENLERİ (CSS VARIABLES)
-           Tüm sitedeki renkleri tek bir yerden yönetmemizi sağlar.
            ========================================================= */
         :root {
-            --primary: #1d4ed8;         /* Ana mavi renk */
-            --primary-hover: #1e40af;   /* Mavi butonların üzerine gelinceki koyu ton */
-            --secondary: #10b981;       /* Yeşil vurgu rengi */
-            --secondary-hover: #059669; /* Yeşil buton hover tonu */
-            --bg-light: #f8fafc;        /* Sayfa arka plan rengi */
-            --text-main: #0f172a;       /* Ana metin rengi */
-            --text-muted: #64748b;      /* İkincil/soluk metin rengi */
-            --border: #e2e8f0;          /* Çerçeve/çizgi rengi */
+            --primary: #1d4ed8;
+            --primary-hover: #1e40af;
+            --secondary: #10b981;
+            --secondary-hover: #059669;
+            --bg-light: #f8fafc;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
             --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-            --radius: 12px;             /* Köşe yuvarlama oranı */
+            --radius: 12px;
         }
 
         /* Tarayıcı varsayılan boşluklarını sıfırlama ve font tanımlama */
@@ -36,7 +35,6 @@
             font-family: 'Inter', sans-serif;
         }
 
-        /* Sayfa gövdesinin genel düzeni */
         body {
             background-color: var(--bg-light);
             color: var(--text-main);
@@ -52,15 +50,14 @@
             background: #ffffff;
             border-bottom: 1px solid var(--border);
             padding: 0.75rem 2rem;
-            position: sticky; /* Sayfa kaydırılsa bile üstte sabit kalır */
+            position: sticky;
             top: 0;
-            z-index: 100;       /* Diğer elementlerin üzerinde görünmesini sağlar */
+            z-index: 100;
             display: flex;
             align-items: center;
             justify-content: space-between;
         }
 
-        /* Logo ve marka metni düzeni */
         .brand {
             display: flex;
             align-items: center;
@@ -88,10 +85,9 @@
         }
 
         .brand-text span {
-            color: #f97316; /* "Takas" kelimesinin turuncu rengi */
+            color: #f97316;
         }
 
-        /* Menü linkleri listesi */
         .nav-links {
             display: flex;
             gap: 1.5rem;
@@ -111,13 +107,11 @@
             color: var(--primary);
         }
 
-        /* Sağ taraftaki Giriş/Kayıt butonları */
         .auth-buttons {
             display: flex;
             gap: 0.75rem;
         }
 
-        /* Genel buton stilleri */
         .btn {
             padding: 0.5rem 1.25rem;
             border-radius: 8px;
@@ -168,7 +162,6 @@
             text-align: left;
         }
 
-        /* İçeriği iki sütuna bölen Grid yapısı (Sol: Yazı, Sağ: Görsel) */
         .hero-container {
             max-width: 1200px;
             margin: 0 auto;
@@ -202,7 +195,6 @@
 
         /* =========================================================
            4. YÜZEN ARAMA KUTUSU (FLOATING SEARCH BAR)
-           Hero bölümünün üzerine taşması için negatif margin kullanıldı.
            ========================================================= */
         .search-container {
             max-width: 1000px;
@@ -267,6 +259,31 @@
             background: var(--secondary-hover);
         }
 
+        /* [YENİ - Issue #9, #10] Ek filtre / sıralama satırı */
+        .filter-bar {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 0.75rem;
+        }
+
+        .filter-bar select {
+            padding: 0.5rem 0.8rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: white;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .result-count {
+            margin-left: auto;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
         /* =========================================================
            5. İLANLAR BÖLÜMÜ VE FİLTRE SEKMELERİ
            ========================================================= */
@@ -290,12 +307,11 @@
             color: var(--text-main);
         }
 
-        /* Kampüs filtreleme butonları (Sekmeler) */
         .filter-tabs {
             display: flex;
             gap: 0.5rem;
             margin-bottom: 1.5rem;
-            overflow-x: auto; /* Mobilde yana kaydırılabilir yapar */
+            overflow-x: auto;
             padding-bottom: 0.5rem;
         }
 
@@ -323,7 +339,6 @@
            ========================================================= */
         .listings-grid {
             display: grid;
-            /* Ekran genişliğine göre otomatik sığdırılan sütun yapısı */
             grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
             gap: 1.5rem;
         }
@@ -339,7 +354,6 @@
             flex-direction: column;
         }
 
-        /* Kartın üzerine gelince hafif yukarı kalkma efekti */
         .card:hover {
             transform: translateY(-4px);
             box-shadow: var(--shadow);
@@ -355,10 +369,9 @@
         .card-img img {
             width: 100%;
             height: 100%;
-            object-fit: cover; /* Görseli bozmadan alana sığdırır */
+            object-fit: cover;
         }
 
-        /* Sağ üst köşedeki favori (kalp) butonu */
         .fav-btn {
             position: absolute;
             top: 10px;
@@ -377,7 +390,7 @@
         }
 
         .fav-btn:hover, .fav-btn.active {
-            color: #ef4444; /* Favoriye eklenince kırmızı olur */
+            color: #ef4444;
             background: white;
         }
 
@@ -403,7 +416,6 @@
             line-height: 1.3;
         }
 
-        /* Takaslık / Fiyat etiketleri */
         .badge-type {
             font-size: 0.75rem;
             font-weight: 700;
@@ -429,7 +441,7 @@
             align-items: center;
             gap: 0.3rem;
             margin-bottom: 1rem;
-            margin-top: auto; /* Konum bilgisini her zaman butonun hemen üstüne hizalar */
+            margin-top: auto;
         }
 
         .card-btn {
@@ -451,22 +463,20 @@
 
         /* =========================================================
            7. AÇILIR PENCERELER (MODALS)
-           Teklif verme, ilan ekleme ve giriş yapma pencereleri
            ========================================================= */
         .modal {
-            display: none; /* Varsayılan olarak gizli */
+            display: none;
             position: fixed;
             top: 0; left: 0;
             width: 100%; height: 100%;
-            background: rgba(15, 23, 42, 0.6); /* Arka planı karartır */
-            backdrop-filter: blur(4px);          /* Arka planı bulanıklaştırır */
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
             z-index: 1000;
             align-items: center;
             justify-content: center;
             padding: 1rem;
         }
 
-        /* JavaScript ile 'active' sınıfı eklendiğinde görünür olur */
         .modal.active {
             display: flex;
         }
@@ -525,11 +535,10 @@
 
         /* =========================================================
            8. MOBİL UYUMLULUK (RESPONSIVE MEDIA QUERIES)
-           Ekran genişliği 768px'in altına düştüğünde devreye girer.
            ========================================================= */
         @media (max-width: 768px) {
             .hero-container {
-                grid-template-columns: 1fr; /* Tek sütuna düşür */
+                grid-template-columns: 1fr;
                 text-align: center;
             }
 
@@ -538,11 +547,11 @@
             }
 
             .hero-illustration {
-                display: none; /* Mobilde illüstrasyonu gizle */
+                display: none;
             }
 
             .search-box {
-                flex-direction: column; /* Arama kutularını alt alta diz */
+                flex-direction: column;
             }
 
             .search-field, .search-btn {
@@ -550,7 +559,12 @@
             }
 
             .nav-links {
-                display: none; /* Mobilde üst menü linklerini gizle */
+                display: none;
+            }
+
+            .result-count {
+                margin-left: 0;
+                width: 100%;
             }
         }
     </style>
@@ -559,7 +573,6 @@
 
     <!-- =========================================================
          BÖLÜM 1: ÜST MENÜ (NAVBAR)
-         Logo, gezinti linkleri ve giriş/kayıt butonlarını barındırır.
          ========================================================= -->
     <nav class="navbar">
         <a href="#" class="brand">
@@ -569,8 +582,7 @@
             </div>
             <div class="brand-text">Kampüs<span>Takas</span></div>
         </a>
-        
-        <!-- Menü bağlantıları tıklandığında ilgili JS fonksiyonlarını tetikler -->
+
         <ul class="nav-links">
             <li><a href="#" onclick="filterByCampus('all')">Keşfet</a></li>
             <li><a href="#" onclick="openModal('addListingModal')">İlan Ver</a></li>
@@ -578,7 +590,7 @@
             <li><a href="#" onclick="filterByCampus('Kırşehir Ahi Evran')">Kampüsler</a></li>
             <li><a href="#" onclick="alert('1. İlan Ara\n2. Takas Teklifi Gönder\n3. Kampüste Buluşup Takas Et!')">Nasıl Çalışır?</a></li>
         </ul>
-        
+
         <div class="auth-buttons">
             <button class="btn btn-outline" onclick="openModal('authModal')">Giriş Yap</button>
             <button class="btn btn-primary" onclick="openModal('authModal')">Üye Ol</button>
@@ -587,7 +599,6 @@
 
     <!-- =========================================================
          BÖLÜM 2: KARŞILAMA ALANI (HERO SECTION)
-         Sitenin ana sloganı ve vektörel çizimi yer alır.
          ========================================================= -->
     <section class="hero">
         <div class="hero-container">
@@ -596,7 +607,6 @@
                 <p>Kendi üniversitendeki öğrencilerle elden, hızlı ve güvenli alışveriş yap.</p>
             </div>
             <div class="hero-illustration">
-                <!-- Vektörel SVG grafik -->
                 <svg width="400" height="240" viewBox="0 0 400 240" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <rect width="400" height="240" rx="16" fill="white" fill-opacity="0.1"/>
                     <circle cx="200" cy="120" r="70" fill="white" fill-opacity="0.15"/>
@@ -610,7 +620,7 @@
     </section>
 
     <!-- =========================================================
-         BÖLÜM 3: ARAMA VE ÜNİVERSİTE FİLTRELEME ÇUBUĞU
+         BÖLÜM 3: ARAMA, FİLTRELEME VE SIRALAMA ÇUBUĞU
          ========================================================= -->
     <div class="search-container">
         <div class="search-box">
@@ -625,17 +635,37 @@
                     <option value="ODTÜ Merkez">ODTÜ Merkez</option>
                 </select>
             </div>
-            
-            <!-- Kelime Arama Kutusu -->
+
+            <!-- Kelime Arama Kutusu (Issue #7) -->
             <div class="search-field" style="flex: 2;">
                 <i class="fa-solid fa-magnifying-glass"></i>
                 <input type="text" id="searchInput" placeholder="Ne Arıyorsun? (Kitap, Eşya, Kıyafet...)">
             </div>
-            
+
             <!-- Aramayı Başlatan Buton -->
             <button class="search-btn" onclick="executeSearch()">
                 Ara
             </button>
+        </div>
+
+        <!-- [YENİ] Tür filtresi (Issue #10), sıralama (Issue #9), sonuç sayısı ve temizle -->
+        <div class="filter-bar">
+            <select id="typeSelect">
+                <option value="">Tüm Türler</option>
+                <option value="Takaslık">Takaslık</option>
+                <option value="Satılık">Satılık</option>
+            </select>
+
+            <select id="sortSelect">
+                <option value="default">Sıralama: Varsayılan</option>
+                <option value="az">Başlık A-Z</option>
+                <option value="za">Başlık Z-A</option>
+                <option value="priceAsc">Fiyat: Düşükten Yükseğe</option>
+                <option value="priceDesc">Fiyat: Yüksekten Düşüğe</option>
+            </select>
+
+            <span id="resultCount" class="result-count"></span>
+            <button class="btn btn-outline" onclick="resetFilters()">Temizle</button>
         </div>
     </div>
 
@@ -647,7 +677,6 @@
             <h2 class="section-title">Öne Çıkan İlanlar</h2>
         </div>
 
-        <!-- Hızlı Filtreleme Sekmeleri ('Tüm İlanlar' varsayılan aktiftir) -->
         <div class="filter-tabs" id="campusTabs">
             <button class="tab-btn active" onclick="filterByCampus('all')">Tüm İlanlar</button>
             <button class="tab-btn" onclick="filterByCampus('Kırşehir Ahi Evran')">Kırşehir Ahi Evran</button>
@@ -656,14 +685,13 @@
             <button class="tab-btn" onclick="filterByCampus('ODTÜ Merkez')">ODTÜ Merkez</button>
         </div>
 
-        <!-- İlan kartlarının JavaScript tarafından dinamik olarak ekleneceği alan -->
         <div class="listings-grid" id="listingsGrid"></div>
     </main>
 
     <!-- =========================================================
          BÖLÜM 5: AÇILIR PENCERELER (MODALS)
          ========================================================= -->
-    
+
     <!-- 5.1. Takas Teklifi Yapma Penceresi -->
     <div class="modal" id="offerModal">
         <div class="modal-content">
@@ -830,15 +858,13 @@
         // 2. İlan Kartlarını Ekrana Çizen Ana Fonksiyon
         function renderListings(items) {
             const container = document.getElementById('listingsGrid');
-            container.innerHTML = ''; // Önce mevcut kartları temizle
+            container.innerHTML = '';
 
-            // Eğer filtreleme sonucu ilan kalmadıysa uyarı göster
             if (items.length === 0) {
                 container.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 3rem; color: var(--text-muted);">Aramanıza uygun ilan bulunamadı.</div>`;
                 return;
             }
 
-            // Her bir ilan verisi için HTML kartı oluştur ve sayfaya ekle
             items.forEach(item => {
                 const badgeClass = item.type === 'Takaslık' ? 'badge-swap' : 'badge-price';
                 const card = document.createElement('div');
@@ -867,16 +893,14 @@
 
         // 3. Favorilere Ekleme / Çıkarma Fonksiyonu
         function toggleFav(id) {
-            // İlgili ID'ye sahip ilanın 'fav' değerini tersine çevirir (true <-> false)
             listings = listings.map(item => item.id === id ? { ...item, fav: !item.fav } : item);
-            executeSearch(); // Ekranı güncel haliyle yeniden çiz
+            executeSearch();
         }
 
         // 4. Üst Sekmelerden Kampüs Filtreleme Fonksiyonu
         function filterByCampus(campus) {
             currentFilter = campus;
-            
-            // Tıklanan sekmeye 'active' sınıfını ver, diğerlerinden kaldır
+
             const buttons = document.querySelectorAll('.tab-btn');
             buttons.forEach(btn => {
                 if ((campus === 'all' && btn.innerText === 'Tüm İlanlar') || btn.innerText.includes(campus)) {
@@ -889,22 +913,73 @@
             executeSearch();
         }
 
-        // 5. Arama Kutusu, Açılır Menü ve Sekmeleri Birlikte Süzen Fonksiyon
+        // [YENİ - Issue #9] Fiyat metninden sayı çıkarır ("₺99" -> 99). Takaslık ise null döner.
+        function parsePrice(price) {
+            const num = parseInt(String(price).replace(/[^\d]/g, ''), 10);
+            return isNaN(num) ? null : num;
+        }
+
+        // [YENİ - Issue #9] Seçilen sıralama türüne göre listeyi sıralar
+        function sortListings(items, sortValue) {
+            const sorted = [...items];
+
+            if (sortValue === 'az') {
+                sorted.sort((a, b) => a.title.localeCompare(b.title, 'tr'));
+            } else if (sortValue === 'za') {
+                sorted.sort((a, b) => b.title.localeCompare(a.title, 'tr'));
+            } else if (sortValue === 'priceAsc' || sortValue === 'priceDesc') {
+                sorted.sort((a, b) => {
+                    const pa = parsePrice(a.price);
+                    const pb = parsePrice(b.price);
+                    // Fiyatı olmayan (takaslık) ilanlar her zaman en sona gider
+                    if (pa === null && pb === null) return 0;
+                    if (pa === null) return 1;
+                    if (pb === null) return -1;
+                    return sortValue === 'priceAsc' ? pa - pb : pb - pa;
+                });
+            }
+            return sorted;
+        }
+
+        // 5. [GÜNCELLENDİ - Issue #7, #8, #10] Arama + üniversite + sekme + tür filtresini
+        //    birlikte uygulayıp sıralayan fonksiyon. Türkçe karakterlere (İ/ı) duyarlıdır.
         function executeSearch() {
             const selectedUni = document.getElementById('universitySelect').value;
-            const searchKeyword = document.getElementById('searchInput').value.toLowerCase().trim();
+            const keyword = document.getElementById('searchInput').value.toLocaleLowerCase('tr-TR').trim();
+            const typeFilter = document.getElementById('typeSelect').value;
+            const sortValue = document.getElementById('sortSelect').value;
 
-            const filtered = listings.filter(item => {
+            let filtered = listings.filter(item => {
                 const matchesCampusTab = (currentFilter === 'all') || item.campus.includes(currentFilter);
                 const matchesDropdown = (selectedUni === '') || item.campus.includes(selectedUni);
-                const matchesQuery = item.title.toLowerCase().includes(searchKeyword);
-                
-                // Üç şartı da sağlayan ilanları döndür
-                return matchesCampusTab && matchesDropdown && matchesQuery;
+                const matchesQuery =
+                    item.title.toLocaleLowerCase('tr-TR').includes(keyword) ||
+                    item.campus.toLocaleLowerCase('tr-TR').includes(keyword);
+                const matchesType = (typeFilter === '') || item.type === typeFilter;
+
+                return matchesCampusTab && matchesDropdown && matchesQuery && matchesType;
             });
 
+            filtered = sortListings(filtered, sortValue);
+
+            document.getElementById('resultCount').innerText = `${filtered.length} ilan bulundu`;
             renderListings(filtered);
         }
+
+        // [YENİ] Tüm filtreleri ve sıralamayı sıfırlar
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('universitySelect').value = '';
+            document.getElementById('typeSelect').value = '';
+            document.getElementById('sortSelect').value = 'default';
+            filterByCampus('all');
+        }
+
+        // [YENİ] Yazdıkça anlık arama ve menü değişimlerinde otomatik güncelleme
+        document.getElementById('searchInput').addEventListener('input', executeSearch);
+        document.getElementById('universitySelect').addEventListener('change', executeSearch);
+        document.getElementById('typeSelect').addEventListener('change', executeSearch);
+        document.getElementById('sortSelect').addEventListener('change', executeSearch);
 
         // 6. Açılır Pencere (Modal) Kontrol Fonksiyonları
         function openModal(id) {
@@ -915,15 +990,13 @@
             document.getElementById(id).classList.remove('active');
         }
 
-        // İlan başlığını modal penceresinin başlığına yazarak teklif penceresini açar
         function openOfferModal(title) {
             document.getElementById('offerTitle').innerText = `Teklif Yap: ${title}`;
             openModal('offerModal');
         }
 
-        // Teklif formu gönderildiğinde çalışır
         function submitOffer(e) {
-            e.preventDefault(); // Sayfanın yeniden yüklenmesini engeller
+            e.preventDefault();
             alert('Takas teklifiniz ilan sahibine başarıyla iletildi!');
             closeModal('offerModal');
         }
@@ -936,9 +1009,8 @@
             const type = document.getElementById('newType').value;
             const price = document.getElementById('newPrice').value;
 
-            // Yeni ilan nesnesi oluştur
             const newCard = {
-                id: Date.now(), // Benzersiz ID için anlık zaman damgası kullan
+                id: Date.now(),
                 title: title,
                 type: type,
                 price: price,
@@ -947,21 +1019,20 @@
                 fav: false
             };
 
-            listings.unshift(newCard); // Yeni ilanı listenin en başına ekle
-            executeSearch();           // Listeyi güncelle
+            listings.unshift(newCard);
+            executeSearch();
             closeModal('addListingModal');
             alert('İlanınız başarıyla eklendi!');
         }
 
-        // Giriş formu gönderildiğinde çalışır
         function handleAuth(e) {
             e.preventDefault();
             alert('Başarıyla giriş yapıldı!');
             closeModal('authModal');
         }
 
-        // Sayfa ilk yüklendiğinde tüm ilanları ekrana getir
-        renderListings(listings);
+        // Sayfa ilk yüklendiğinde ilanları ve sonuç sayacını ekrana getir
+        executeSearch();
     </script>
 </body>
 </html>
