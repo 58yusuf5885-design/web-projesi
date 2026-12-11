@@ -62,3 +62,8 @@ Bileşen Detayı: Sol tarafta butonun/kartın canlı önizlemesi, sağ tarafta k
 web projesi yönetimi dersi için bir site yapacağım sitenin içeriği kampüslerin içinde ikinci el bir taksa ağı satış ağı kurmak bunun için bana bir prototip oalcak görsel oluşturur musun
 
 Ve bu cevabı nasıl kullandım:3. Kampüs İkinci El & Eşya Takas Pazarı bu konuda karar verdim
+
+## 11 Aralık 2026 - Haftalık AI Kullanım Kaydı
+- **Ne İstendi:** Web sitesine arama kutusu, kampüs filtreleme ve sıralama özellikleri eklenmesi; GitHub üzerinde 4 issue oluşturma, branch ilişkilendirme ve VS Code push adımları.
+- **Ne Cevap Alındı:** HTML/JS dinamik arama-filtreleme-sıralama kod yapısı ve Git terminal (`checkout`, `commit`, `push`) komutları alındı.
+- **Ne Kadarı Kullanıldı:** Verilen arayüz ve filtreleme mantığının tamamı projeye uyarlanarak entegre edildi.
