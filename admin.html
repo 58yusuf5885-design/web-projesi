@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yönetim Paneli - KampüsTakas</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Ana sitedeki renk değişkenleriyle aynı, panel siteyle uyumlu görünsün */
+        :root {
+            --primary: #1d4ed8;
+            --primary-hover: #1e40af;
+            --secondary: #10b981;
+            --danger: #dc2626;
+            --danger-bg: #fee2e2;
+            --bg-light: #f8fafc;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --side: #1e3a8a;
+            --radius: 12px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg-light); color: var(--text-main); }
+        [hidden] { display: none !important; }
+
+        /* ---------- Düzen: sol menü + içerik ---------- */
+        .layout { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
+
+        .sidebar {
+            background: var(--side); color: #fff; padding: 1.5rem 1rem;
+            display: flex; flex-direction: column; gap: 0.25rem;
+            position: sticky; top: 0; height: 100vh;
+        }
+        .sidebar .brand { font-size: 1.25rem; font-weight: 700; padding: 0 0.75rem 1.25rem; display: flex; align-items: center; gap: 0.6rem; }
+        .sidebar .brand span { color: #fdba74; }
+        .sidebar a, .sidebar button.link {
+            display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 0.75rem;
+            color: #dbeafe; text-decoration: none; border-radius: 8px; font-size: 0.95rem; font-weight: 500;
+            background: none; border: none; cursor: pointer; width: 100%; text-align: left;
+        }
+        .sidebar a:hover, .sidebar button.link:hover { background: rgba(255,255,255,0.1); color: #fff; }
+        .sidebar a.active { background: #fff; color: var(--side); font-weight: 600; }
+        .sidebar a i, .sidebar button.link i { width: 1.1rem; text-align: center; }
+        .sidebar .spacer { flex: 1; }
+        .sidebar .back { background: var(--secondary); color: #fff; font-weight: 600; justify-content: center; }
+        .sidebar .back:hover { background: #059669; }
+
+        .content { padding: 2rem; max-width: 1150px; width: 100%; }
+        .page-title { font-size: 1.6rem; font-weight: 700; margin-bottom: 0.25rem; }
+        .page-sub { color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.95rem; }
+
+        /* ---------- Dashboard kartları ---------- */
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .stat { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem 1.25rem; display: flex; align-items: center; gap: 1rem; }
+        .stat .ico { width: 46px; height: 46px; border-radius: 10px; display: grid; place-items: center; font-size: 1.2rem; }
+        .stat .num { font-size: 1.7rem; font-weight: 700; line-height: 1.1; }
+        .stat .lbl { font-size: 0.85rem; color: var(--text-muted); }
+        .ico.blue { background: #dbeafe; color: var(--primary); }
+        .ico.green { background: #dcfce7; color: #15803d; }
+        .ico.sky { background: #e0f2fe; color: #0369a1; }
+        .ico.orange { background: #ffedd5; color: #c2410c; }
+
+        /* ---------- Paneller, tablo ---------- */
+        .panel { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; }
+        .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+        .panel-head h2 { font-size: 1.1rem; font-weight: 700; }
+
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th { text-align: left; font-weight: 600; color: var(--text-muted); font-size: 0.8rem; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+        td { padding: 0.65rem 0.75rem; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        td.id { color: var(--text-muted); font-weight: 600; }
+        .thumb { width: 52px; height: 40px; border-radius: 6px; object-fit: cover; background: #e2e8f0; display: block; }
+        .t-title { font-weight: 600; }
+        .t-desc { color: var(--text-muted); font-size: 0.8rem; max-width: 280px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .badge { font-size: 0.75rem; font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 4px; white-space: nowrap; }
+        .badge.swap { background: #e0f2fe; color: #0369a1; }
+        .badge.sale { background: #dcfce7; color: #15803d; }
+        .empty { text-align: center; color: var(--text-muted); padding: 2.5rem 1rem; }
+
+        /* ---------- Butonlar ---------- */
+        .btn { padding: 0.55rem 1.1rem; border-radius: 8px; font-weight: 600; font-size: 0.9rem; cursor: pointer; border: 1px solid transparent; transition: background 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-outline { background: #fff; border-color: #cbd5e1; color: #334155; }
+        .btn-outline:hover { background: #f1f5f9; }
+        .icon-btn { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border); background: #fff; cursor: pointer; color: #475569; }
+        .icon-btn:hover { background: #f1f5f9; }
+        .icon-btn.del { color: var(--danger); }
+        .icon-btn.del:hover { background: var(--danger-bg); border-color: #fecaca; }
+        .actions { display: flex; gap: 0.4rem; }
+
+        /* ---------- Arama ---------- */
+        .search { display: flex; align-items: center; gap: 0.5rem; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 0.5rem 0.9rem; min-width: 260px; }
+        .search input { border: none; background: transparent; outline: none; width: 100%; font-size: 0.9rem; }
+        .search i { color: #94a3b8; }
+
+        /* ---------- Form ---------- */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.25rem; }
+        .form-group.full { grid-column: 1 / -1; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; }
+        .form-group label .req { color: var(--danger); }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; padding: 0.65rem 0.8rem; border: 1px solid var(--border); border-radius: 8px; outline: none; font-size: 0.92rem; background: #fff;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(29,78,216,0.12); }
+        .form-group input:disabled { background: #f1f5f9; color: var(--text-muted); }
+        .form-group.invalid input, .form-group.invalid select, .form-group.invalid textarea { border-color: var(--danger); }
+        .err { color: var(--danger); font-size: 0.8rem; margin-top: 0.3rem; min-height: 0; }
+        .hint { color: var(--text-muted); font-size: 0.78rem; margin-top: 0.3rem; }
+        .form-actions { display: flex; gap: 0.75rem; margin-top: 1.5rem; }
+
+        /* ---------- Bildirim (toast) ---------- */
+        .toast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: #0f172a; color: #fff; padding: 0.8rem 1.2rem; border-radius: 10px; font-size: 0.9rem; box-shadow: 0 10px 25px rgba(0,0,0,0.25); opacity: 0; transform: translateY(10px); pointer-events: none; transition: all 0.25s; z-index: 50; }
+        .toast.show { opacity: 1; transform: translateY(0); }
+
+        /* ---------- Mobil ---------- */
+        @media (max-width: 860px) {
+            .layout { grid-template-columns: 1fr; }
+            .sidebar { position: static; height: auto; flex-direction: row; flex-wrap: wrap; padding: 0.75rem; }
+            .sidebar .brand { width: 100%; padding-bottom: 0.5rem; }
+            .sidebar a, .sidebar button.link { width: auto; }
+            .sidebar .spacer { display: none; }
+            .content { padding: 1.25rem; }
+            .form-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="layout">
+
+    <!-- =====================  SOL DİKEY MENÜ  ===================== -->
+    <aside class="sidebar">
+        <div class="brand"><i class="fa-solid fa-graduation-cap"></i> Kampüs<span>Takas</span></div>
+
+        <a href="#dashboard" data-nav="dashboard"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+        <a href="#records" data-nav="records"><i class="fa-solid fa-table-list"></i> İlanlar</a>
+        <a href="#form" data-nav="form" id="newLink"><i class="fa-solid fa-plus"></i> Yeni ilan ekle</a>
+
+        <div class="spacer"></div>
+
+        <button class="link" id="resetBtn" type="button"><i class="fa-solid fa-rotate-left"></i> Verileri sıfırla</button>
+        <a href="index.html" class="back"><i class="fa-solid fa-arrow-left"></i> Ana siteye dön</a>
+    </aside>
+
+    <main class="content">
+
+        <!-- =====================  1) DASHBOARD  ===================== -->
+        <section id="view-dashboard">
+            <h1 class="page-title">Dashboard</h1>
+            <p class="page-sub">KampüsTakas ilanlarının genel durumu</p>
+
+            <div class="stats">
+                <div class="stat"><div class="ico blue"><i class="fa-solid fa-boxes-stacked"></i></div><div><div class="num" id="statTotal">0</div><div class="lbl">Toplam ilan</div></div></div>
+                <div class="stat"><div class="ico green"><i class="fa-solid fa-tag"></i></div><div><div class="num" id="statSale">0</div><div class="lbl">Satılık ilan</div></div></div>
+                <div class="stat"><div class="ico sky"><i class="fa-solid fa-arrows-rotate"></i></div><div><div class="num" id="statSwap">0</div><div class="lbl">Takaslık ilan</div></div></div>
+                <div class="stat"><div class="ico orange"><i class="fa-solid fa-building-columns"></i></div><div><div class="num" id="statCampus">0</div><div class="lbl">Kampüs sayısı</div></div></div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head">
+                    <h2>Son eklenen ilanlar</h2>
+                    <a href="#records" class="btn btn-outline">Tümünü gör</a>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>ID</th><th></th><th>Başlık</th><th>Kampüs</th><th>Tür</th><th>Fiyat</th><th>Eklenme</th></tr></thead>
+                        <tbody id="recentBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================  2) LİSTELEME (READ)  ===================== -->
+        <section id="view-records" hidden>
+            <h1 class="page-title">İlanlar</h1>
+            <p class="page-sub">İlanları ara, düzenle veya sil. Yaptığın değişiklikler ana siteye anında yansır.</p>
+
+            <div class="panel">
+                <div class="panel-head">
+                    <div class="search">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="searchBox" placeholder="ID, başlık, kampüs, tür veya fiyat ara...">
+                    </div>
+                    <span id="countLabel" style="color:var(--text-muted); font-size:0.9rem;"></span>
+                    <a href="#form" class="btn btn-primary" data-new><i class="fa-solid fa-plus"></i> Yeni ilan</a>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>ID</th><th></th><th>İlan</th><th>Kampüs</th><th>Tür</th><th>Fiyat</th><th>İşlemler</th></tr></thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================  3) EKLE / GÜNCELLE (CREATE - UPDATE)  ===================== -->
+        <section id="view-form" hidden>
+            <h1 class="page-title" id="formTitle">Yeni ilan ekle</h1>
+            <p class="page-sub" id="formSub">Yıldızlı (*) alanlar zorunludur.</p>
+
+            <div class="panel">
+                <form id="listingForm" novalidate>
+                    <div class="form-grid">
+                        <div class="form-group full" data-field="title">
+                            <label for="fTitle">İlan başlığı <span class="req">*</span></label>
+                            <input type="text" id="fTitle" maxlength="80" placeholder="Örn: Algoritma Ders Kitabı">
+                            <div class="err"></div>
+                        </div>
+
+                        <div class="form-group" data-field="campus">
+                            <label for="fCampus">Kampüs / Üniversite <span class="req">*</span></label>
+                            <select id="fCampus"></select>
+                            <div class="err"></div>
+                        </div>
+
+                        <div class="form-group" data-field="type">
+                            <label for="fType">Tür <span class="req">*</span></label>
+                            <select id="fType">
+                                <option value="">Seçiniz</option>
+                                <option value="Satılık">Satılık</option>
+                                <option value="Takaslık">Takaslık</option>
+                            </select>
+                            <div class="err"></div>
+                        </div>
+
+                        <div class="form-group" data-field="price">
+                            <label for="fPrice">Fiyat (₺) <span class="req" id="priceReq">*</span></label>
+                            <input type="number" id="fPrice" min="1" step="1" placeholder="Örn: 150">
+                            <div class="hint" id="priceHint">Satılık ilanlarda fiyat girilmelidir.</div>
+                            <div class="err"></div>
+                        </div>
+
+                        <div class="form-group" data-field="img">
+                            <label for="fImg">Görsel adresi (URL)</label>
+                            <input type="url" id="fImg" placeholder="https://...">
+                            <div class="hint">Boş bırakılırsa varsayılan görsel kullanılır.</div>
+                            <div class="err"></div>
+                        </div>
+
+                        <div class="form-group full" data-field="desc">
+                            <label for="fDesc">Açıklama</label>
+                            <textarea id="fDesc" rows="3" maxlength="200" placeholder="Ürünün durumu, buluşma yeri vb. (en fazla 200 karakter)"></textarea>
+                            <div class="err"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="saveBtn"><i class="fa-solid fa-floppy-disk"></i> İlanı kaydet</button>
+                        <button type="button" class="btn btn-outline" id="cancelBtn">Vazgeç</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="data.js"></script>
+<script>
+    /* =========================================================
+       KampüsTakas Yönetim Paneli - JavaScript
+       Veri işlemleri data.js içindeki DB nesnesi ile yapılır.
+       ========================================================= */
+    const $ = (s) => document.querySelector(s);
+    const VIEWS = ['dashboard', 'records', 'form'];
+    let editingId = null;          // null ise "yeni kayıt", sayı ise "düzenleme" modu
+
+    // ---------- Yardımcılar ----------
+    function toast(msg) {
+        const t = $('#toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function fmtDate(iso) {
+        const d = new Date(iso);
+        return isNaN(d) ? '-' : d.toLocaleDateString('tr-TR', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function badge(type) {
+        return `<span class="badge ${type === 'Takaslık' ? 'swap' : 'sale'}">${esc(type)}</span>`;
+    }
+
+    function thumb(item) {
+        return `<img class="thumb" src="${esc(item.img || DB.DEFAULT_IMG)}" alt="" onerror="this.style.visibility='hidden'">`;
+    }
+
+    // ---------- Sayfa (görünüm) yönetimi ----------
+    function show(view) {
+        if (!VIEWS.includes(view)) view = 'dashboard';
+        VIEWS.forEach(v => { $('#view-' + v).hidden = (v !== view); });
+        document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === view));
+
+        // Form sayfasından ayrılırken düzenleme modunu kapat
+        if (view !== 'form' && editingId !== null) resetForm();
+        if (view === 'form' && editingId === null) resetForm();
+        render();
+    }
+
+    window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+
+    // "Yeni ilan" bağlantılarına tıklanınca (düzenleme modundaysa) formu temizle
+    document.querySelectorAll('[data-new], #newLink').forEach(a => a.addEventListener('click', () => {
+        editingId = null;
+        resetForm();
+    }));
+
+    // ---------- Çizim (render) ----------
+    function render() {
+        const list = DB.all();
+        renderStats(list);
+        renderRecent(list);
+        renderTable(list);
+    }
+
+    // Dashboard kartları: değerler her seferinde veriden hesaplanır (dinamik)
+    function renderStats(list) {
+        $('#statTotal').textContent = list.length;
+        $('#statSale').textContent = list.filter(x => x.type === 'Satılık').length;
+        $('#statSwap').textContent = list.filter(x => x.type === 'Takaslık').length;
+        $('#statCampus').textContent = new Set(list.map(x => x.campus)).size;
+    }
+
+    // Son eklenen 5 kayıt (ID'si en büyük olanlar en yenidir)
+    function renderRecent(list) {
+        const recent = [...list].sort((a, b) => b.id - a.id).slice(0, 5);
+        $('#recentBody').innerHTML = recent.length ? recent.map(x => `
+            <tr>
+                <td class="id">#${x.id}</td>
+                <td>${thumb(x)}</td>
+                <td class="t-title">${esc(x.title)}</td>
+                <td>${esc(x.campus)}</td>
+                <td>${badge(x.type)}</td>
+                <td>${esc(x.price)}</td>
+                <td>${fmtDate(x.createdAt)}</td>
+            </tr>`).join('') : `<tr><td colspan="7" class="empty">Henüz ilan yok.</td></tr>`;
+    }
+
+    // Tablo + arama
+    function renderTable(list) {
+        const q = $('#searchBox').value.toLocaleLowerCase('tr-TR').trim();
+        const rows = list.filter(x => {
+            if (!q) return true;
+            const hay = `${x.id} ${x.title} ${x.campus} ${x.type} ${x.price} ${x.desc || ''}`.toLocaleLowerCase('tr-TR');
+            return hay.includes(q);
+        });
+
+        $('#countLabel').textContent = `${rows.length} / ${list.length} kayıt`;
+
+        $('#tableBody').innerHTML = rows.length ? rows.map(x => `
+            <tr>
+                <td class="id">#${x.id}</td>
+                <td>${thumb(x)}</td>
+                <td><div class="t-title">${esc(x.title)}</div><div class="t-desc">${esc(x.desc || '')}</div></td>
+                <td>${esc(x.campus)}</td>
+                <td>${badge(x.type)}</td>
+                <td>${esc(x.price)}</td>
+                <td>
+                    <div class="actions">
+                        <button class="icon-btn" data-act="edit" data-id="${x.id}" title="Düzenle" aria-label="Düzenle"><i class="fa-solid fa-pen"></i></button>
+                        <button class="icon-btn del" data-act="delete" data-id="${x.id}" title="Sil" aria-label="Sil"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </td>
+            </tr>`).join('')
+            : `<tr><td colspan="7" class="empty">${q ? 'Aramanıza uygun kayıt bulunamadı.' : 'Henüz ilan yok. "Yeni ilan" ile ekleyebilirsin.'}</td></tr>`;
+    }
+
+    $('#searchBox').addEventListener('input', () => renderTable(DB.all()));
+
+    // Düzenle / Sil butonları (olay delegasyonu)
+    $('#tableBody').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-act]');
+        if (!btn) return;
+        const id = Number(btn.dataset.id);
+        if (btn.dataset.act === 'edit') startEdit(id);
+        if (btn.dataset.act === 'delete') deleteItem(id);
+    });
+
+    // ---------- DELETE (onaylı) ----------
+    function deleteItem(id) {
+        const item = DB.get(id);
+        if (!item) return;
+        if (confirm(`"${item.title}" ilanını silmek istediğinize emin misiniz?\nBu işlem geri alınamaz ve ilan ana siteden de kalkar.`)) {
+            DB.remove(id);
+            render();
+            toast('İlan silindi.');
+        }
+    }
+
+    // ---------- UPDATE: mevcut verileri forma aktar ----------
+    function startEdit(id) {
+        const item = DB.get(id);
+        if (!item) return;
+        editingId = id;
+        $('#formTitle').textContent = `İlanı düzenle (#${id})`;
+        $('#formSub').textContent = 'Değiştirmek istediğin bilgileri güncelle ve kaydet.';
+        $('#saveBtn').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Değişiklikleri kaydet';
+
+        $('#fTitle').value = item.title;
+        $('#fCampus').value = item.campus;
+        $('#fType').value = item.type;
+        $('#fPrice').value = item.type === 'Satılık' ? (parseInt(String(item.price).replace(/\D/g, ''), 10) || '') : '';
+        $('#fImg').value = item.img === DB.DEFAULT_IMG ? '' : (item.img || '');
+        $('#fDesc').value = item.desc || '';
+        syncPriceField();
+        clearErrors();
+
+        if (location.hash === '#form') show('form'); else location.hash = 'form';
+        // show('form') düzenleme modunu korur çünkü editingId doludur
+        $('#fTitle').focus();
+    }
+
+    // ---------- Form yardımcıları ----------
+    function resetForm() {
+        editingId = null;
+        $('#listingForm').reset();
+        $('#formTitle').textContent = 'Yeni ilan ekle';
+        $('#formSub').textContent = 'Yıldızlı (*) alanlar zorunludur.';
+        $('#saveBtn').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> İlanı kaydet';
+        syncPriceField();
+        clearErrors();
+    }
+
+    // Takaslık seçilirse fiyat alanı kapanır, Satılık ise zorunlu olur
+    function syncPriceField() {
+        const isSale = $('#fType').value === 'Satılık';
+        const price = $('#fPrice');
+        price.disabled = !isSale;
+        if (!isSale) price.value = '';
+        $('#priceReq').hidden = !isSale;
+        $('#priceHint').textContent = isSale ? 'Satılık ilanlarda fiyat girilmelidir.'
+            : ($('#fType').value === 'Takaslık' ? 'Takaslık ilanlarda fiyat girilmez.' : 'Önce tür seçiniz.');
+    }
+    $('#fType').addEventListener('change', syncPriceField);
+
+    function clearErrors() {
+        document.querySelectorAll('.form-group').forEach(g => {
+            g.classList.remove('invalid');
+            const e = g.querySelector('.err');
+            if (e) e.textContent = '';
+        });
+    }
+
+    function setError(field, msg) {
+        const g = document.querySelector(`[data-field="${field}"]`);
+        g.classList.add('invalid');
+        g.querySelector('.err').textContent = msg;
+    }
+
+    // Zorunlu alan kontrolü
+    function validate() {
+        clearErrors();
+        let ok = true;
+        const title = $('#fTitle').value.trim();
+        const type = $('#fType').value;
+        const price = $('#fPrice').value.trim();
+        const img = $('#fImg').value.trim();
+
+        if (title.length < 3) { setError('title', 'Başlık en az 3 karakter olmalıdır.'); ok = false; }
+        if (!$('#fCampus').value) { setError('campus', 'Kampüs seçiniz.'); ok = false; }
+        if (!type) { setError('type', 'Tür seçiniz.'); ok = false; }
+        if (type === 'Satılık' && !(Number(price) > 0 && Number.isInteger(Number(price)))) {
+            setError('price', 'Geçerli bir fiyat giriniz (tam sayı, 0\'dan büyük).'); ok = false;
+        }
+        if (img && !/^https?:\/\/\S+$/i.test(img)) { setError('img', 'Adres http:// veya https:// ile başlamalıdır.'); ok = false; }
+        return ok;
+    }
+
+    // ---------- CREATE / UPDATE ----------
+    $('#listingForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!validate()) {
+            const first = document.querySelector('.form-group.invalid input, .form-group.invalid select');
+            if (first) first.focus();
+            return;
+        }
+
+        const type = $('#fType').value;
+        const data = {
+            title: $('#fTitle').value.trim(),
+            campus: $('#fCampus').value,
+            type: type,
+            price: type === 'Satılık' ? '₺' + Number($('#fPrice').value) : 'Takaslık',
+            img: $('#fImg').value.trim() || DB.DEFAULT_IMG,
+            desc: $('#fDesc').value.trim()
+        };
+
+        if (editingId === null) {
+            DB.add(data);
+            toast('İlan eklendi.');
+        } else {
+            DB.update(editingId, data);
+            toast('İlan güncellendi.');
+        }
+        editingId = null;
+        location.hash = 'records';
+        if (location.hash === '#records') show('records');
+    });
+
+    $('#cancelBtn').addEventListener('click', () => {
+        editingId = null;
+        location.hash = 'records';
+    });
+
+    // ---------- Verileri başlangıç haline döndür ----------
+    $('#resetBtn').addEventListener('click', () => {
+        if (confirm('Tüm ilanlar silinip başlangıç verileri geri yüklenecek. Devam edilsin mi?')) {
+            DB.reset();
+            render();
+            toast('Veriler sıfırlandı.');
+        }
+    });
+
+    // Başka sekmede (ana site) veri değişirse paneli de güncelle
+    window.addEventListener('storage', (e) => { if (e.key === DB.KEY) render(); });
+
+    // ---------- Başlangıç ----------
+    DB.CAMPUSES.forEach(c => $('#fCampus').insertAdjacentHTML('beforeend', `<option value="${esc(c)}">${esc(c)}</option>`));
+    show(location.hash.slice(1));
+</script>
+</body>
+</html>
