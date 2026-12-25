@@ -434,6 +434,13 @@
             color: #15803d;
         }
 
+        .card-desc {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+            margin-bottom: 0.6rem;
+        }
+
         .card-location {
             font-size: 0.82rem;
             color: var(--text-muted);
@@ -589,6 +596,7 @@
             <li><a href="#" onclick="alert('Takas Odası yakında hizmetinizde!')">Takas Odası</a></li>
             <li><a href="#" onclick="filterByCampus('Kırşehir Ahi Evran')">Kampüsler</a></li>
             <li><a href="#" onclick="alert('1. İlan Ara\n2. Takas Teklifi Gönder\n3. Kampüste Buluşup Takas Et!')">Nasıl Çalışır?</a></li>
+            <li><a href="admin.html"><i class="fa-solid fa-gear"></i> Yönetim Paneli</a></li>
         </ul>
 
         <div class="auth-buttons">
@@ -774,85 +782,12 @@
     <!-- =========================================================
          BÖLÜM 6: JAVASCRIPT (İNTERAKTİF İŞLEVLER VE VERİ YÖNETİMİ)
          ========================================================= -->
+    <!-- Ortak veri katmanı (localStorage) - admin.html ile paylaşılır -->
+    <script src="data.js"></script>
     <script>
-        // 1. Örnek İlan Verileri (Veritabanı simülasyonu)
-        const initialListings = [
-            {
-                id: 1,
-                title: "Bilgisayar Programcılığı Ders Kitabı",
-                type: "Satılık",
-                price: "₺99",
-                campus: "Kırşehir Ahi Evran",
-                img: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=400&q=80",
-                fav: false
-            },
-            {
-                id: 2,
-                title: "Kampüs Bisikleti (21 Vites)",
-                type: "Takaslık",
-                price: "Takaslık",
-                campus: "Sivas Cumhuriyet",
-                img: "https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=400&q=80",
-                fav: false
-            },
-            {
-                id: 3,
-                title: "Çalışma Masası Lambası (LED)",
-                type: "Takaslık",
-                price: "Takaslık",
-                campus: "Kırşehir Ahi Evran",
-                img: "https://images.unsplash.com/photo-1534073828943-f801091bb18c?auto=format&fit=crop&w=400&q=80",
-                fav: false
-            },
-            {
-                id: 4,
-                title: "Akustik Gitar & Kılıf",
-                type: "Takaslık",
-                price: "Takaslık",
-                campus: "Sivas Cumhuriyet",
-                img: "https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=400&q=80",
-                fav: false
-            },
-            {
-                id: 5,
-                title: "Mühendislik Hesap Makinesi (Casio)",
-                type: "Satılık",
-                price: "₺250",
-                campus: "Kırşehir Ahi Evran",
-                img: "https://images.unsplash.com/photo-1611125832047-1d7ad1e8e48a?auto=format&fit=crop&w=400&q=80",
-                fav: false
-            },
-            {
-                id: 6,
-                title: "Kablosuz Kulak Üstü Kulaklık",
-                type: "Takaslık",
-                price: "Takaslık",
-                campus: "Sivas Cumhuriyet",
-                img: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=400&q=80",
-                fav: false
-            },
-            {
-                id: 7,
-                title: "Üniversite Ders Kitabı Seti",
-                type: "Satılık",
-                price: "₺120",
-                campus: "İTÜ Ayazağa",
-                img: "https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&w=400&q=80",
-                fav: false
-            },
-            {
-                id: 8,
-                title: "Mimarlık Çizim Masası",
-                type: "Takaslık",
-                price: "Takaslık",
-                campus: "ODTÜ Merkez",
-                img: "https://images.unsplash.com/photo-1581291518633-83b4ebd1d83e?auto=format&fit=crop&w=400&q=80",
-                fav: false
-            }
-        ];
-
+        // 1. İlan verileri artık data.js üzerinden localStorage'dan okunur (Veritabanı simülasyonu)
         // Aktif ilan listesi ve seçili sekme durumunu tutan değişkenler
-        let listings = [...initialListings];
+        let listings = DB.all();
         let currentFilter = 'all';
 
         // 2. İlan Kartlarını Ekrana Çizen Ana Fonksiyon
@@ -871,20 +806,21 @@
                 card.className = 'card';
                 card.innerHTML = `
                     <div class="card-img">
-                        <img src="${item.img}" alt="${item.title}">
+                        <img src="${esc(item.img)}" alt="${esc(item.title)}">
                         <button class="fav-btn ${item.fav ? 'active' : ''}" onclick="toggleFav(${item.id})">
                             <i class="fa-${item.fav ? 'solid' : 'regular'} fa-heart"></i>
                         </button>
                     </div>
                     <div class="card-body">
                         <div class="card-title-row">
-                            <div class="card-title">${item.title}</div>
-                            <span class="badge-type ${badgeClass}">${item.price}</span>
+                            <div class="card-title">${esc(item.title)}</div>
+                            <span class="badge-type ${badgeClass}">${esc(item.price)}</span>
                         </div>
+                        ${item.desc ? `<div class="card-desc">${esc(item.desc)}</div>` : ''}
                         <div class="card-location">
-                            <i class="fa-solid fa-location-dot"></i> ${item.campus}
+                            <i class="fa-solid fa-location-dot"></i> ${esc(item.campus)}
                         </div>
-                        <button class="card-btn" onclick="openOfferModal('${item.title}')">Hemen İncele / Takas Teklif Et</button>
+                        <button class="card-btn" onclick="openOfferModal(${item.id})">Hemen İncele / Takas Teklif Et</button>
                     </div>
                 `;
                 container.appendChild(card);
@@ -893,7 +829,9 @@
 
         // 3. Favorilere Ekleme / Çıkarma Fonksiyonu
         function toggleFav(id) {
-            listings = listings.map(item => item.id === id ? { ...item, fav: !item.fav } : item);
+            const current = listings.find(item => item.id === id);
+            if (current) DB.update(id, { fav: !current.fav });
+            listings = DB.all();
             executeSearch();
         }
 
@@ -990,7 +928,9 @@
             document.getElementById(id).classList.remove('active');
         }
 
-        function openOfferModal(title) {
+        function openOfferModal(id) {
+            const item = listings.find(l => l.id === id);
+            const title = item ? item.title : '';
             document.getElementById('offerTitle').innerText = `Teklif Yap: ${title}`;
             openModal('offerModal');
         }
@@ -1009,17 +949,16 @@
             const type = document.getElementById('newType').value;
             const price = document.getElementById('newPrice').value;
 
-            const newCard = {
-                id: Date.now(),
+            DB.add({
                 title: title,
                 type: type,
                 price: price,
                 campus: campus,
-                img: "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=400&q=80",
-                fav: false
-            };
+                img: DB.DEFAULT_IMG,
+                desc: ""
+            });
 
-            listings.unshift(newCard);
+            listings = DB.all();
             executeSearch();
             closeModal('addListingModal');
             alert('İlanınız başarıyla eklendi!');
@@ -1030,6 +969,20 @@
             alert('Başarıyla giriş yapıldı!');
             closeModal('authModal');
         }
+
+        // Admin panelinde (başka sekmede) veri değişirse site anında güncellenir
+        window.addEventListener('storage', (e) => {
+            if (e.key === DB.KEY) {
+                listings = DB.all();
+                executeSearch();
+            }
+        });
+
+        // Panelden geri dönüldüğünde (geri tuşu / önbellek) güncel veriyi yükle
+        window.addEventListener('pageshow', () => {
+            listings = DB.all();
+            executeSearch();
+        });
 
         // Sayfa ilk yüklendiğinde ilanları ve sonuç sayacını ekrana getir
         executeSearch();
